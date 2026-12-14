@@ -1,5 +1,8 @@
-.venv
 .git
 **/__pycache__
+**/.venv
+**/node_modules
+frontend/dist
 chat_histories
 notebooks
+.env
