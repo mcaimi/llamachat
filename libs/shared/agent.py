@@ -3,6 +3,16 @@
 # Responses API Wrapper Class
 #
 
+import warnings
+
+# plain string inputs are valid for the Responses API, but the generated client
+# model emits a pydantic serializer warning on every request: silence it
+warnings.filterwarnings(
+    "ignore",
+    message="Pydantic serializer warnings",
+    category=UserWarning,
+)
+
 
 class AgentSession:
     def __init__(self, agent):
@@ -11,10 +21,12 @@ class AgentSession:
 
     # perform inference
     def generate(self, prompt, stream=False):
-        if self.agent.sampling_params is None:
-            sampling_params = {}
-        else:
-            sampling_params = self.agent.sampling_params
+        sampling_params = dict(self.agent.sampling_params or {})
+
+        # timeout is a client-side request option, not part of the request body
+        request_timeout = sampling_params.pop("timeout", None)
+        if request_timeout is not None:
+            request_timeout = float(request_timeout)
 
         api_response = self.agent.client.responses.create(
             model=self.agent.model,
@@ -32,6 +44,7 @@ class AgentSession:
                 "reasoning.encrypted_content",
             ],
             stream=stream,
+            _request_timeout=request_timeout,
             **sampling_params,
         )
 
@@ -39,16 +52,16 @@ class AgentSession:
             self.continuity_id = api_response.id
             return api_response
         else:
-            for api_message in api_response:
-                match api_message.type:
-                    case "response.created":
-                        self.continuity_id = api_message.response.id
-                        yield api_message
-                    case "response.completed":
-                        self.continuity_id = api_message.response.id
-                        yield api_message
-                    case _:
-                        yield api_message
+            # keep the generator in a separate method: a `yield` in this one
+            # would turn non-streaming calls into generators too
+            return self._stream(api_response)
+
+    def _stream(self, api_response):
+        for api_message in api_response:
+            match api_message.type:
+                case "response.created" | "response.completed":
+                    self.continuity_id = api_message.response.id
+            yield api_message
 
     def forget(self):
         # reset continuity id and start from scratch
