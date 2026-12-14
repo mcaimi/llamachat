@@ -8,3 +8,9 @@ _test*
 .DS_Store
 *.local
 *.png
+!frontend/public/*.png
+node_modules
+frontend/dist
+frontend/openapi.json
+.pytest_cache
+*.tsbuildinfo
