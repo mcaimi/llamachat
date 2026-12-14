@@ -215,8 +215,10 @@ with st.sidebar:
             toolgroup_selection.extend(
                 [
                     {
+                        # reference the registered connector instead of its URL:
+                        # the server rejects MCP server_url values pointing to private addresses
                         "type": "mcp",
-                        "server_url": tool.url,
+                        "connector_id": tool.connector_id,
                         "server_label": tool.server_label,
                     }
                     for tool in mcp_tools_list

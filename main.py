@@ -29,13 +29,7 @@ if __name__ == "__main__":
     embeddings_page = st.Page(
         "pages/embeddings.py", title="Manage Embeddings", icon=":material/search:"
     )
-    audio_page = st.Page(
-        "pages/whisper_audio.py", title="Audio to Text", icon=":material/speaker:"
-    )
-    tts_page = st.Page(
-        "pages/tts_audio.py", title="Text To Speech", icon=":material/speaker:"
-    )
-    enabled_sections = [agentic_page, embeddings_page, audio_page, tts_page]
+    enabled_sections = [agentic_page, embeddings_page]
 
     # setup application main page
     st.logo("assets/redhat.png")

@@ -57,6 +57,10 @@ def computeEmbeddings(embedClient: OgxClient, inputList: list, vdb_name: str):
             "Re-create the collection to fix this."
         )
 
+    # vector store metadata values are returned as strings (e.g. "768")
+    if embedding_dimension is not None:
+        embedding_dimension = int(embedding_dimension)
+
     # compute embeddings
     for item in inputList:
         # call embeddings api from llama stack
