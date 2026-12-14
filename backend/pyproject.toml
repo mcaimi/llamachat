@@ -1,0 +1,31 @@
+[project]
+name = "llamachat"
+version = "0.3"
+description = "Agentic AI Application based on OGX: FastAPI backend-for-frontend with a React/shadcn UI."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "docling==2.43.0",
+  "fastapi>=0.115",
+  "ogx-client==2.0.0",
+  "pdfplumber>=0.11.7",
+  "pydantic-settings[yaml]>=2.10",
+  "python-dotenv>=1.1.1",
+  "python-multipart>=0.0.18",
+  "pyyaml>=6.0",
+  "torch==2.9.0",
+  "torchvision==0.24",
+  "uvicorn[standard]>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.uv]
+package = false
