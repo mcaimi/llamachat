@@ -1,22 +1,23 @@
----
 vectorstore:
   score: 0.6
   max_objects: 10
+  # fallback when the embedding model does not advertise its dimension
   embedding_dimensions: 768
   embedding_timeout: 3600
+  embedding_batch_size: 32
 
 openai:
   default_local_api: "http://localhost:8321"
+  # bearer token sent to the OGX backend (leave empty if not required)
+  api_key: ""
   history_dir: "chat_histories"
-  latest_history_filename: "latest_chat.json"
   model: "gpt-oss:20b"
-  api_key: "your_api_key"
   stream: True
 
 features:
   enable_rag: False
   supported_data_formats: ["pdf", "xlsx", "docx", "md", "html"]
-  supported_img_formats: ["jpg", "png"]
+  supported_img_formats: ["jpg", "jpeg", "png", "webp"]
 
 llm:
   temperature: 0.8
@@ -26,3 +27,11 @@ llm:
   max_tool_calls: 5
   parallel_tool_calls: False
   system_prompt: "You are an helpful assistant able to perform different tasks. You have tools at your disposal and can use them in order to solve the task at hand. If you cannot respond please tell that you do not know the answer. Use the following context to answer the question."
+
+auth:
+  # header set by a trusted authenticating proxy (e.g. OpenShift oauth-proxy)
+  user_header: "X-Forwarded-User"
+  # identity used when the header is missing (single-user / local setups)
+  default_user: "local"
+  # reject requests without the header
+  require_user: False
